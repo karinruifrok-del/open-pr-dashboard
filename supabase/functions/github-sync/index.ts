@@ -21,9 +21,20 @@ export default {
       return Response.json({ step: 4, error: "GET /app does not return data" }, { status: 502 });
     }
 
+    const installations = [];
+    for await (const { installation } of app.eachInstallation.iterator()) {
+      installations.push({
+        installationId: installation.id,
+        login: installation.account?.login,
+        ghId: installation.account?.id,
+        type: installation.account?.type,
+      });
+    }
+
     return Response.json({
       step: 4,
       appName: data.name,
+      installations,
     });
   },
 };
