@@ -13,7 +13,7 @@ export type RawData = {
   }[];
 };
 
-// after read: lists, each item has the GitHub ID of its parent
+// after read: lists, each item has the GitHub ID of its parent Test
 export type ReadData = {
   accounts: { account: any; org: any }[];
   repos: { repo: any; accountGhId: number }[];
