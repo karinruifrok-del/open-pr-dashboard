@@ -9,17 +9,11 @@ import { App } from "octokit";
 
 export default {
   async fetch(_req: Request) {
-    const appId = Deno.env.get("GITHUB_APP_ID");
-    const privateKey = Deno.env.get("GITHUB_APP_PRIVATE_KEY");
 
-    if (!appId || !privateKey) {
-      return Response.json(
-        { step: 4, error: "GITHUB_APP_ID or GITHUB_APP_PRIVATE_KEY is missing or empty" },
-        { status: 500 },
-      );
-    }
-
-    const app = new App({ appId, privateKey });
+    const app = new App({
+      appId: Deno.env.get("GITHUB_APP_ID")!,
+      privateKey: Deno.env.get("GITHUB_PRIVATE_KEY")!,
+    });
 
     const { data } = await app.octokit.request("GET /app");
 
