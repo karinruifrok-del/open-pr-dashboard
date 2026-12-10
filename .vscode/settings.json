@@ -18,8 +18,11 @@
     "http",
     "net"
   ],
+  "files.autoSave": "onFocusChange",
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "[typescript]": {
-    "editor.defaultFormatter": "denoland.vscode-deno"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "json.schemaDownload.trustedDomains": {
     "https://supabase.com/schemas/": true

@@ -5,33 +5,33 @@
 // Setup type definitions for built-in Supabase Runtime APIs
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
+import { App } from "octokit";
 
-console.log("Hello from Functions!");
-
-// This endpoint uses 'publishable' | 'secret' access, apiKey is required.
-// Use publishable for Client-facing, key-validated endpoints
-// Use secret for Server-to-server, internal calls
 export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
-    // Called by another service with a secret key
-    // ctx.supabaseAdmin bypasses RLS — use for privileged operations
-    /*
-    if (ctx.authMode === "secret") {
-      const { user_id } = await req.json();
-      const { data } = await ctx.supabaseAdmin.auth.admin.getUserById(user_id);
+  async fetch(_req: Request) {
+    const appId = Deno.env.get("GITHUB_APP_ID");
+    const privateKey = Deno.env.get("GITHUB_APP_PRIVATE_KEY");
 
-      return Response.json({
-        email: data?.user?.email,
-      });
+    if (!appId || !privateKey) {
+      return Response.json(
+        { step: 4, error: "GITHUB_APP_ID or GITHUB_APP_PRIVATE_KEY is missing or empty" },
+        { status: 500 },
+      );
     }
-    */
 
-    const { name } = await req.json();
+    const app = new App({ appId, privateKey });
+
+    const { data } = await app.octokit.request("GET /app");
+
+    if (!data) {
+      return Response.json({ step: 4, error: "GET /app does not return data" }, { status: 502 });
+    }
 
     return Response.json({
-      message: `Hello ${name}!`,
+      step: 4,
+      appName: data.name
     });
-  }),
+  },
 };
 
 /* To invoke locally:
