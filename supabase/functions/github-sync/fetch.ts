@@ -1,6 +1,7 @@
 import { App } from "octokit";
+import type { RawData } from "../_shared/types.ts";
 
-export async function fetchAll(app: App) {
+export async function fetchAll(app: App): Promise<RawData> {
   const accounts = [];
 
   for await (const { octokit, installation } of app.eachInstallation.iterator()) {

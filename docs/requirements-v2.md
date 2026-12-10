@@ -164,9 +164,9 @@ A description is outdated when the contributor made new commits after it; the co
 
 | ID | Requirement | Priority |
 |---|---|---|
-| BE-12 | The receive handler receives the data. | Must |
-| BE-13 | The read handler reads the data. | Must |
-| BE-14 | The parse handler parses the data. It checks whether a comment follows the template (section 1.1). | Must |
+| BE-12 | The receive handler receives the data and orchestrates the other handlers: it passes the data through read → parse → map → store. | Must |
+| BE-13 | The read handler reads the needed parts from the data: accounts, repos, PRs, commits and comments. | Must |
+| BE-14 | The parse handler checks whether the data matches what the backend expects to receive. Data that does not match is left out. It also checks whether a comment follows the template (section 1.1). | Must |
 | BE-15 | The map handler maps the data to the data models in the database. | Must |
 | BE-16 | The store handler stores the data in the database. | Must |
 | BE-17 | The webhook handler receives the webhooks from GitHub and passes the data to the handlers. | Must |

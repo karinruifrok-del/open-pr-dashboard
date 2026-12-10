@@ -1,21 +1,19 @@
 import "@supabase/functions-js/edge-runtime.d.ts";
+import { withSupabase } from "@supabase/server";
 import { App } from "octokit";
 import { fetchAll } from "./fetch.ts";
+import { receive } from "../_shared/handlers/receive.ts";
 
 export default {
-  async fetch(_req: Request) {
+  fetch: withSupabase({ auth: ["secret"] }, async (_req, ctx) => {
     const app = new App({
       appId: Deno.env.get("GITHUB_APP_ID")!,
       privateKey: Deno.env.get("GITHUB_APP_PRIVATE_KEY")!,
     });
 
     const rawData = await fetchAll(app);
+    const result = await receive(rawData, ctx.supabaseAdmin);
 
-    return Response.json({
-      step: 6,
-      accounts: rawData.accounts.length,
-      repos: rawData.accounts.flatMap((a) => a.repos).length,
-      prs: rawData.accounts.flatMap((a) => a.repos).flatMap((r) => r.pulls).length,
-    });
-  },
+    return Response.json(result);
+  }),
 };
