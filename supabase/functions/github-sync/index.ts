@@ -12,7 +12,7 @@ export default {
 
     const app = new App({
       appId: Deno.env.get("GITHUB_APP_ID")!,
-      privateKey: Deno.env.get("GITHUB_PRIVATE_KEY")!,
+      privateKey: Deno.env.get("GITHUB_APP_PRIVATE_KEY")!,
     });
 
     const { data } = await app.octokit.request("GET /app");
@@ -23,7 +23,7 @@ export default {
 
     return Response.json({
       step: 4,
-      appName: data.name
+      appName: data.name,
     });
   },
 };
