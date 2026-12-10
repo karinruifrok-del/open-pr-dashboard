@@ -19,7 +19,8 @@ const isValidCommit = ({ commit }: any) =>
   isString(commit?.commit?.message) &&
   isString(commit?.commit?.author?.name) &&
   isString(commit?.commit?.author?.date) &&
-  Array.isArray(commit?.parents);
+  Array.isArray(commit?.parents) &&
+  isValidUser(commit?.author);
 
 const isValidComment = ({ comment }: any) =>
   isNumber(comment?.id) && isString(comment?.created_at) && isValidUser(comment?.user);
