@@ -46,3 +46,14 @@ export type MappedData = {
     authorGhId: number;
   }[];
 };
+
+export type CommitRow = {
+  author_id: number;
+  committed_at: string;
+};
+
+export type CommentRow = {
+  author_id: number;
+  created_at: string;
+  description: string | null;
+};
