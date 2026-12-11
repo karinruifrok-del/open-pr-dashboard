@@ -1,5 +1,7 @@
 {
   "imports": {
+    "octokit": "npm:octokit@5",
+    "@octokit/webhooks": "npm:@octokit/webhooks@14",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2"
   }
 }
