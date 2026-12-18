@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PullRequestRow } from "../types.ts";
 
 const SELECT = `
   id, title,
@@ -9,7 +10,7 @@ const SELECT = `
 `;
 
 export async function fetchPullRequests(supabase: SupabaseClient) {
-  const { data, error } = await supabase.from("pull_requests").select(SELECT);
+  const { data, error } = await supabase.from("pull_requests").select(SELECT).overrideTypes<PullRequestRow[], { merge: false }>();
 
   if (error) throw new Error(`fetchPullRequests: ${error.message}`);
   return data;
