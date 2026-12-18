@@ -16,7 +16,7 @@ The frontend (UI) and the backend (BE) are separate applications that communicat
 
 - **GitHub job:** fetches the open PRs from GitHub once and passes the data through the handlers into the database. After that, changes come in through the webhooks.
 - **Handlers:** five handlers that receive, read, parse, map and store the data. A separate webhook handler receives the webhooks from GitHub.
-- **Callers:** send data to the UI, filtered by project, repo, author, commits or comments. A caller also parses the description in a comment into its parts for display.
+- **Callers:** a Supabase Edge Function that sends all open PRs to the UI in one list, with their project, repo, author, contributors and descriptions. A caller also parses the description in a comment into its parts for display. The UI does the filtering.
 - **Helpers:** reusable functions for the latest commit per contributor, the 3-day check and the missing-or-outdated check.
 - **Realtime:** Supabase Realtime pushes new comments to the open dashboard, so they appear without reloading.
 - **Auth (V2):** login with GitHub through Supabase Auth.
@@ -178,11 +178,9 @@ A description is outdated when the contributor made new commits after it; the co
 
 | ID | Requirement | Priority |
 |---|---|---|
-| BE-18 | A caller sends data to the UI filtered by project. | Must |
-| BE-19 | A caller sends data to the UI filtered by repo. | Must |
-| BE-20 | A caller sends data to the UI filtered by author. | Must |
-| BE-21 | A caller sends data to the UI filtered by commits. | Must |
-| BE-22 | A caller sends data to the UI filtered by comments. | Must |
+| BE-18 | A caller sends all open PRs to the UI in one list. Each PR comes with its project, repo, author, and its contributors with their status and description. | Must |
+| BE-19 | The caller runs as a Supabase Edge Function. The frontend calls it with the publishable key, and the caller only reads from the database. | Must |
+| BE-20 | Filtering by project, by the repos of that project and by contributor name (FR-1.11) happens in the UI, not in the caller. | Must |
 | BE-23 | A caller parses the comment body into the text under "What did you do?" and the impact number under "What is the impact?", and returns the impact in the format the dashboard shows: score of 5 and its label (section 1.1), for example "5 of 5 · Major". | Must |
 
 **Helpers**
@@ -273,10 +271,11 @@ Closed and merged PRs are removed from the database with their commits and comme
 ### 3.3 Viewing the dashboard
 
 1. The user opens the dashboard.
-2. The UI asks a caller for data, filtered by project, repo, author, commits or comments.
+2. The UI asks the caller for all open PRs.
 3. The caller gets the data from the database and uses the helpers where needed (for example for the status tag: missing, outdated or complete).
 4. The caller parses each description into "What did you do?" and the impact, and returns the impact as a score with its label (for example "5 of 5 · Major").
 5. The caller sends the data to the UI.
+6. The UI filters the list by project, by the repos of that project and by contributor name (FR-1.11).
 
 ### 3.4 Writing a description on GitHub
 
@@ -329,3 +328,9 @@ These requirements are moved to V3 and are not part of this version.
 | BE-V3-00 | A helper checks whether the latest commit is within or outside 3 days, and returns two lists: within 3 days and outside 3 days. | Must |
 | BE-V3-01 | The cron job for the Slack reminders runs in Supabase, every day at 08:00 (Europe/Amsterdam). | Must |
 | BE-V3-02 | The cron job uses the helpers to decide who gets a reminder. | Must |
+
+## 5. Open questions
+
+| # | Question | Related to |
+|---|---|---|
+| OQ-1 | Should the parse handler reject a comment that has both template headings but no valid impact (not a number from 1 to 5)? Now such a comment is stored as a description, and the caller returns it with `impact: null`. | FR-1.14, BE-14, BE-23 |

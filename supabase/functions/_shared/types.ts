@@ -1,4 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
+import type { Impact } from "./helpers/parseDescription.ts";
 
 // What the job/webhook returns
 export type RawData = {
@@ -56,4 +57,37 @@ export type CommentRow = {
   author_id: number;
   created_at: string;
   description: string | null;
+};
+
+type AuthorRow = { username: string; profile_picture: string | null };
+
+export type PullRequestRow = {
+  id: number;
+  title: string;
+  author: AuthorRow;
+  repositories: { id: number; name: string; projects: { id: number; name: string } };
+  commits: (CommitRow & { author_name: string; author: AuthorRow })[];
+  comments: CommentRow[];
+};
+
+export type DashboardContributor = {
+  authorId: number;
+  name: string;
+  username: string;
+  avatar: string | null;
+  commitCount: number;
+  lastCommitAt: string;
+  status: "missing" | "outdated" | "complete";
+  newCommits: number;
+  description: { text: string; impact: Impact | null; createdAt: string } | null;
+};
+
+export type DashboardPR = {
+  id: number;
+  title: string;
+  project: { id: number; name: string };
+  repo: { id: number; name: string };
+  author: string;
+  isComplete: boolean;
+  contributors: DashboardContributor[];
 };
