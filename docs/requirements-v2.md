@@ -159,6 +159,9 @@ A description is outdated when the contributor made new commits after it; the co
 | BE-09 | After the first fetch, the database is kept up to date through the webhooks. | Must |
 | BE-10 | When the `pull_request` webhook reports that a PR is closed or merged, the PR is removed from the database together with its commits and comments. The database only holds open PRs. | Must |
 | BE-11 | When the `pull_request` webhook reports that a PR is opened, reopened or has new commits, the backend fetches that PR's commits and comments through the GitHub API and passes them through the handlers into the database. The webhook itself only contains the PR, not its commits or comments. | Must |
+| BE-11a | When the `issue_comment` webhook reports a new or edited comment on a PR, the backend fetches that PR through the GitHub API and passes only that comment through the handlers. The PR's commits and other comments are not fetched again. The webhook contains the issue, not the PR, so the PR is fetched to link the comment to it. Comments on issues (not PRs) are ignored. | Must |
+| BE-11b | When the `issue_comment` webhook reports that a comment is deleted, the comment is removed from the database. | Must |
+| BE-11c | When the `repository` webhook reports that a repo is deleted, the repo is removed from the database together with its PRs, commits and comments. When a repo is renamed or edited, the repo is updated in the database. A newly created repo is ignored, because it has no PRs yet. | Must |
 
 **Handlers**
 
@@ -202,6 +205,8 @@ A description is outdated when the contributor made new commits after it; the co
 | BE-27 | Descriptions follow the template in section 1.1. Only comments that follow the template are stored in the database. | Must |
 | BE-28 | A description written in the dashboard is sent to the backend. The backend turns it into a comment that follows the template and posts it on the PR on GitHub, as the logged-in user. | Must |
 | BE-29 | The webhook is the only way a description gets into the database. A description posted from the dashboard is saved when GitHub sends the `issue_comment` webhook for that comment. | Must |
+| BE-29a | When a comment is edited so that it no longer follows the template, the edit is ignored and the old description stays in the database. The edit does not count as a new description, so the status of that contributor (for example outdated) does not change. | Must |
+| BE-29b | When a comment that follows the template is edited on GitHub, the description is updated in the database, but its date stays the date the comment was first posted (`created_at`). Editing does not count as a new description: an outdated description stays outdated. To update a description, the contributor posts a new comment (BE-31). | Must |
 | BE-30 | Updating a description starts with an empty form. The old description is not carried over. | Must |
 | BE-31 | An updated description is posted on GitHub as a new comment. | Must |
 | BE-32 | For an outdated description, the dashboard shows the number of commits made after that description and the description's date (for example "4 new commits since this description (Dec 7)"), not all commits. | Must |
@@ -261,6 +266,9 @@ Closed and merged PRs are removed from the database with their commits and comme
 5. A new comment appears on the open dashboard through Supabase Realtime, without reloading.
 6. If the webhook reports that a PR is opened, reopened or has new commits, the backend also fetches that PR's existing commits and comments through the GitHub API and stores them through the handlers.
 7. If the webhook reports that a PR is closed or merged, the PR is removed from the database together with its commits and comments, and it disappears from the dashboard.
+8. If the webhook reports a new or edited comment on a PR, the backend fetches that PR and stores only that comment through the handlers (BE-11a). An edit that no longer follows the template is ignored (BE-29a).
+9. If the webhook reports that a comment is deleted, the comment is removed from the database (BE-11b).
+10. If the webhook reports that a repo is deleted, the repo is removed together with its PRs, commits and comments. A renamed or edited repo is updated (BE-11c).
 
 ### 3.3 Viewing the dashboard
 
