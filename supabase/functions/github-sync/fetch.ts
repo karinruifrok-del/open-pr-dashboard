@@ -1,30 +1,6 @@
-import { App, Octokit } from "octokit";
+import { App } from "octokit";
+import { fetchOrg, fetchPull } from "../_shared/github.ts";
 import type { RawData } from "../_shared/types.ts";
-
-// Org details, only for accounts of type Organization (a user has no org)
-export async function fetchOrg(octokit: Octokit, account: { login: string; type?: string }) {
-  if (account.type !== "Organization") return null;
-
-  const { data } = await octokit.request("GET /orgs/{org}", { org: account.login });
-  return data;
-}
-
-// Commits and comments of one PR
-export async function fetchPull(octokit: Octokit, owner: string, repo: string, pullNumber: number) {
-  const commits = await octokit.paginate("GET /repos/{owner}/{repo}/pulls/{pull_number}/commits", {
-    owner,
-    repo,
-    pull_number: pullNumber,
-    per_page: 100,
-  });
-
-  const comments = await octokit.paginate(
-    "GET /repos/{owner}/{repo}/issues/{issue_number}/comments",
-    { owner, repo, issue_number: pullNumber, per_page: 100 },
-  );
-
-  return { commits, comments };
-}
 
 export async function fetchAll(app: App): Promise<RawData> {
   const accounts = [];
