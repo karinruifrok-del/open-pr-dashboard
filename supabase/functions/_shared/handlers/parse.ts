@@ -1,6 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
 import type { ReadData } from "../types.ts";
-import { parseDescription } from "../helpers/parseDescription.ts";
 
 // Shape: has the object the fields we need?
 const isNumber = (v: any) => typeof v === "number";
@@ -26,15 +25,8 @@ const isValidCommit = ({ commit }: any) =>
 const isValidComment = ({ comment }: any) =>
   isNumber(comment?.id) && isString(comment?.created_at) && isValidUser(comment?.user);
 
-// A comment is a description when it can be parsed with the template
-export function isDescription(body: string): boolean {
-  return parseDescription(body) !== null;
-}
-
 const isContributorCommit = ({ commit }: any) =>
   commit.author.type !== "Bot" && commit.parents.length <= 1;
-
-const isDescriptionComment = ({ comment }: any) => isDescription(comment.body ?? "");
 
 // Parse: keep only the data that is valid
 export function parse(data: ReadData): ReadData {
@@ -43,6 +35,6 @@ export function parse(data: ReadData): ReadData {
     repos: data.repos.filter(isValidRepo),
     pulls: data.pulls.filter(isValidPull),
     commits: data.commits.filter(isValidCommit).filter(isContributorCommit),
-    comments: data.comments.filter(isValidComment).filter(isDescriptionComment),
+    comments: data.comments.filter(isValidComment),
   };
 }
