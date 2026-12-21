@@ -1,6 +1,5 @@
 import type { Contributor } from "../helpers/getLatestContributorCommit.ts";
 import { getStatusDescription } from "../helpers/getStatusDescription.ts";
-import { parseDescription } from "../helpers/parseDescription.ts";
 import type { DashboardContributor, PullRequestRow } from "../types.ts";
 
 // Turns one contributor into a card for the dashboard
@@ -18,7 +17,6 @@ export function mapToContributor(
     pr.commits,
     pr.comments,
   );
-  const parsed = parseDescription(description?.description ?? null);
 
   return {
     authorId,
@@ -29,9 +27,8 @@ export function mapToContributor(
     lastCommitAt,
     status,
     newCommits,
-    description:
-      parsed && description
-        ? { text: parsed.text, impact: parsed.impact, createdAt: description.created_at }
-        : null,
+    description: description
+      ? { text: description.description ?? "", createdAt: description.created_at }
+      : null,
   };
 }

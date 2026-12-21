@@ -1,5 +1,4 @@
 // deno-lint-ignore-file no-explicit-any
-import type { Impact } from "./helpers/parseDescription.ts";
 
 // What the job/webhook returns
 export type RawData = {
@@ -79,7 +78,7 @@ export type DashboardContributor = {
   lastCommitAt: string;
   status: "missing" | "outdated" | "complete";
   newCommits: number;
-  description: { text: string; impact: Impact | null; createdAt: string } | null;
+  description: { text: string; createdAt: string } | null;
 };
 
 export type DashboardPR = {
