@@ -94,3 +94,9 @@ export type DashboardPR = {
   lastCommitAt: string | null;
   contributors: DashboardContributor[];
 };
+
+export type DashboardStats = {
+  openPullRequests: number;
+  waitingForDescriptions: number;
+  descriptionsToWrite: number;
+};
