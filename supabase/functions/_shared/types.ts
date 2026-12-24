@@ -100,3 +100,14 @@ export type DashboardStats = {
   waitingForDescriptions: number;
   descriptionsToWrite: number;
 };
+
+export type DashboardFilters = {
+  projects: { id: number; name: string }[];
+  repos: { id: number; name: string; projectId: number }[];
+};
+
+export type DashboardResponse = {
+  stats: DashboardStats;
+  filters: DashboardFilters;
+  pullRequests: DashboardPR[];
+};
