@@ -89,5 +89,8 @@ export type DashboardPR = {
   repo: { id: number; name: string };
   author: string;
   isComplete: boolean;
+  completeCount: number;
+  contributorCount: number;
+  lastCommitAt: string | null;
   contributors: DashboardContributor[];
 };
