@@ -89,5 +89,25 @@ export type DashboardPR = {
   repo: { id: number; name: string };
   author: string;
   isComplete: boolean;
+  completeCount: number;
+  contributorCount: number;
+  lastCommitAt: string | null;
   contributors: DashboardContributor[];
+};
+
+export type DashboardStats = {
+  openPullRequests: number;
+  waitingForDescriptions: number;
+  descriptionsToWrite: number;
+};
+
+export type DashboardFilters = {
+  projects: { id: number; name: string }[];
+  repos: { id: number; name: string; projectId: number }[];
+};
+
+export type DashboardResponse = {
+  stats: DashboardStats;
+  filters: DashboardFilters;
+  pullRequests: DashboardPR[];
 };
